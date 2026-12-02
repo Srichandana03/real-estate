@@ -1,28 +1,33 @@
 # TerraVana
 
-TerraVana is a real-estate platform for buying and renting homes, leasing land, and exploring
-managed plantation projects — all in one place, with the terms of each listing shown up front.
+## Overview
 
-> **Demo data:** the listings, projects, plantation figures, names, prices and contact details on
-> this site are sample content for demonstration only. They are not real properties or offers.
+TerraVana is a real-estate platform that brings property sales, rentals, land leasing and managed
+plantation projects together in one place. It serves home buyers and tenants, people looking to
+lease agricultural or commercial land, landowners and property owners who want to list, and the
+team that manages the listings.
 
-## Features
+> **Demo data:** all listings, projects, figures and contact details are sample content for
+> demonstration only.
 
-- **Property search and filters** — buy, rent and lease land, with filters for location, type,
-  budget, area, bedrooms, furnishing and more, plus list and map views.
+## Key features
+
+- **Property search** — browse properties to buy, rent or lease, with filters for location, type,
+  budget, area and more, in list or map view.
 - **Saved listings and comparison** — save properties and compare up to three side by side.
-- **Enquiries and site-visit booking** — send an enquiry from any listing, or book a site visit
-  from the available days and time slots.
-- **Owner submissions** — owners can submit a house, plot or land for sale, rent or lease; listings
-  go live after review.
-- **Plantation projects** — project pages explain how revenue, eligible expenses and profit sharing
-  work, with an interactive calculator and risk information.
-- **Customer accounts** — track enquiries, visits, saved searches and submitted listings.
-- **Admin dashboard** — manage listings, projects, enquiries, site visits, owner submissions and
-  site settings.
-- **English, Hindi and Telugu** — switch language at any time; the choice is remembered.
-- **Agreements and payments (sandbox)** — a test workflow for reviewing agreements and simulated
-  payments. No legally binding signatures or real payments are processed.
+- **Enquiries** — contact the team about any listing from its page.
+- **Site visits** — book a visit from the available days and time slots.
+- **Owner submissions** — owners submit a house, plot or land for sale, rent or lease.
+- **Admin dashboard** — staff manage listings, projects, enquiries, visits and site settings.
+
+The site is available in English, Hindi and Telugu. Agreements and payments are included as
+**sandbox features** only: no legally binding signatures or real payments are processed.
+
+## How it works
+
+1. **Visitors** browse listings, save and compare them, and send an enquiry or book a site visit.
+2. **Owners** submit a property with details and photos; it is reviewed before it goes live.
+3. **Staff** use the admin dashboard to approve listings, follow up on enquiries and confirm visits.
 
 ## Tech stack
 
@@ -30,7 +35,7 @@ managed plantation projects — all in one place, with the terms of each listing
 - **Backend:** Node.js, Express
 - **Storage:** built-in file storage, with PostgreSQL support
 
-## Getting started
+## Run locally
 
 Requires Node.js 18 or later.
 
@@ -40,10 +45,5 @@ npm run build
 npm start
 ```
 
-Then open http://localhost:5000. Copy `.env.example` to `.env` to change settings such as the
-port or a PostgreSQL connection (`DATABASE_URL`).
-
-## Credits
-
-Photos are from [Unsplash](https://unsplash.com) (free licence). The cover image of the test rental
-TV-1022 is an illustrative image, not a photograph of a real property.
+Open http://localhost:5000. Optional settings, such as a PostgreSQL connection, go in `.env`
+(see `.env.example`).
