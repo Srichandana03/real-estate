@@ -1,0 +1,17 @@
+node_modules
+.env
+server/data/*.json
+server/data/.jwt-secret
+server/uploads/public/*
+server/uploads/private/*
+!server/uploads/*/.gitkeep
+server/data/.server.pid
+server/data/*.tmp
+server/backups/
+.env.*
+!.env.example
+
+# build output and logs
+client/dist/
+*.log
+npm-debug.log*

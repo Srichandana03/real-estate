@@ -1,0 +1,16 @@
+# Optional: starts PostgreSQL in Docker with one command ->  docker compose up -d
+# Then put this line in .env:
+#   DATABASE_URL=postgres://postgres:terravana@localhost:5432/terravana
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: terravana
+      POSTGRES_DB: terravana
+    ports:
+      - "5432:5432"
+    volumes:
+      - terravana_pg:/var/lib/postgresql/data
+volumes:
+  terravana_pg:
