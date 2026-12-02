@@ -5,7 +5,7 @@ import { AlertTriangle, Download, MapPin, Send, Sprout, Tractor, UserRound, Wall
 import { api } from '../lib/api';
 import { useApp } from '../lib/store';
 import { inr } from '../lib/util';
-import { Breadcrumbs, CallButton, Empty, ease, Loading, MapEmbed, PageHero, Reveal, SectionHead, useSeo, WhatsAppButton } from '../components/ui';
+import { Breadcrumbs, CallButton, Empty, ease, Loading, MapEmbed, PageHero, Reveal, SectionHead, useSeo, useHasWhatsApp, WhatsAppButton } from '../components/ui';
 import { PlantationCard } from '../components/Cards';
 import { ProfitFlow, ShareCalculator } from '../components/ProfitShare';
 import { LeadForm } from '../components/LeadForm';
@@ -51,6 +51,7 @@ function Term({ k, v }) { const t = useT(); return v ? <div className="border-b 
 
 export function PlantationDetail() {
   const t = useT();
+  const hasWa = useHasWhatsApp();
   const { slug } = useParams();
   const { openModal, setPageItem } = useApp();
   const [p, setP] = useState(null);
@@ -149,7 +150,7 @@ export function PlantationDetail() {
               <div className="bg-forest-900 px-6 py-5 text-white"><div className="text-sm text-white/60">{t('Participation from')} {inr(p.minInvestment)}</div><div className="font-display text-2xl font-bold">{t('Explore investment opportunity')}</div></div>
               <div className="p-6"><LeadForm key={p.id} kind="plantation" item={p} /></div>
               <div className="grid grid-cols-2 gap-2 border-t border-forest-900/10 p-4">
-                <CallButton item={p} className="btn-line !px-3" /><WhatsAppButton kind="plantation" item={p} className="btn-wa !px-3" />
+                <CallButton item={p} className={`btn-line !px-3 ${hasWa ? '' : 'col-span-2'}`} /><WhatsAppButton kind="plantation" item={p} className="btn-wa !px-3" />
                 <button className="btn-dark col-span-2" onClick={() => openModal({ kind: 'visit', item: p })}><Send size={16} />{t('Schedule a farm visit')}</button>
                 <button className="btn-line col-span-2" onClick={() => openModal({ kind: 'brochure', item: p })}><Download size={16} />{t('Download brochure')}</button>
               </div>

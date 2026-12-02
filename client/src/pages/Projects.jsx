@@ -5,7 +5,7 @@ import { CheckCircle2, Download, MapPin, Send, Sprout } from 'lucide-react';
 import { api } from '../lib/api';
 import { useApp } from '../lib/store';
 import { inr } from '../lib/util';
-import { Breadcrumbs, CallButton, Empty, ease, Loading, MapEmbed, PageHero, Reveal, Tick, useSeo, WhatsAppButton } from '../components/ui';
+import { Breadcrumbs, CallButton, Empty, ease, Loading, MapEmbed, PageHero, Reveal, Tick, useSeo, useHasWhatsApp, WhatsAppButton } from '../components/ui';
 import { ProjectCard } from '../components/Cards';
 import Gallery from '../components/Gallery';
 import { LeadForm } from '../components/LeadForm';
@@ -39,6 +39,7 @@ export function Projects() {
 
 export function ProjectDetail() {
   const t = useT();
+  const hasWa = useHasWhatsApp();
   const { slug } = useParams();
   const { openModal, setPageItem } = useApp();
   const [p, setP] = useState(null);
@@ -103,7 +104,7 @@ export function ProjectDetail() {
               <div className="p-6"><LeadForm key={p.id} kind={isPl ? 'plantation' : 'project'} item={p} /></div>
               <div className="grid grid-cols-2 gap-2 border-t border-forest-900/10 p-4">
                 <button className="btn-gold col-span-2" onClick={() => openModal({ kind: 'brochure', item: p })}><Download size={16} />{t('Download brochure')}</button>
-                <CallButton item={p} className="btn-line !px-3" /><WhatsAppButton kind={isPl ? 'plantation' : 'buy'} item={p} className="btn-wa !px-3" />
+                <CallButton item={p} className={`btn-line !px-3 ${hasWa ? '' : 'col-span-2'}`} /><WhatsAppButton kind={isPl ? 'plantation' : 'buy'} item={p} className="btn-wa !px-3" />
                 <button className="btn-dark col-span-2" onClick={() => openModal({ kind: 'visit', item: p })}><Send size={16} />{t('Schedule site visit')}</button>
               </div>
             </div>

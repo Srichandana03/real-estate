@@ -113,7 +113,7 @@ export function createPhase2b(h) {
     const hasCriteria = q.type || q.category || q.city || q.beds || q.minPrice || q.maxPrice || q.q;
     const looksLikeQuestion = /\?|^(how|what|when|is|are|can|do|does|why|who|where)\b/.test(m);
     if (best && (bestScore >= 2 || (bestScore >= 1 && (!hasCriteria || looksLikeQuestion)))) {
-      const a = best.id === 'contact' ? `Call ${s.phone}, WhatsApp us, or write to ${s.email}. Office: ${s.address}.${s.hours ? ` Hours: ${s.hours}.` : ''}` : best.a;
+      const a = best.id === 'contact' ? `Call ${s.phone}, ${String(s.whatsapp || '').replace(/\D/g, '').length >= 8 ? 'WhatsApp us, ' : ''}or write to ${s.email}. Office: ${s.address}.${s.hours ? ` Hours: ${s.hours}.` : ''}` : best.a;
       return { kind: 'faq', reply: a, source: { type: 'faq', id: best.id, question: best.q }, link: best.link, handoff: false };
     }
     if (wantsPlantation && !q.category && !q.beds) {

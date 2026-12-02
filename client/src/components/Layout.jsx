@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { GitCompareArrows, Heart, Mail, MapPin, Menu, MessageCircle, Phone, Send, Sprout, UserRound, X } from 'lucide-react';
 import { useApp } from '../lib/store';
-import { loadAnalytics, track, waLink } from '../lib/util';
+import { hasWhatsApp, loadAnalytics, track, waLink } from '../lib/util';
 import { ease } from './ui';
 import { LanguageSwitcher, useT } from '../i18n';
 import ChatWidget from './ChatWidget';
@@ -140,6 +140,7 @@ function FloatingWhatsApp() {
   const t = useT();
   const { pathname } = useLocation();
   const kind = pageItem?.kind || (pathname.startsWith('/plantation') || pathname.startsWith('/investment') ? 'plantation' : pathname.startsWith('/rent') ? 'rent' : pathname.startsWith('/lease') ? 'lease' : 'general');
+  if (!hasWhatsApp(settings.whatsapp)) return null;
   return (
     <motion.a href={waLink(settings.whatsapp, kind, pageItem?.item?.title || pageItem?.item?.name)} target="_blank" rel="noopener noreferrer" onClick={() => track('whatsapp', { kind, floating: true })}
       className="group fixed bottom-6 right-6 z-40 hidden items-center lg:flex" aria-label={t('Chat on WhatsApp')} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.2, type: 'spring', stiffness: 200, damping: 14 }}>
@@ -165,7 +166,7 @@ function MobileBar() {
   const enq = <button key="e" onClick={() => openModal({ kind: 'enquiry', type: kind, item: pageItem?.item })} className="m-1.5 flex flex-[1.4] items-center justify-center gap-2 rounded-full bg-marigold text-sm font-bold text-forest-950">{plantation ? <Sprout size={17} /> : <Send size={16} />}{plantation ? t('Invest / Enquire') : t('Enquire')}</button>;
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 flex bg-forest-950/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-10px_rgba(0,0,0,.5)] backdrop-blur lg:hidden">
-      {plantation ? [enq, wa, call] : [call, wa, enq]}
+      {(plantation ? [enq, wa, call] : [call, wa, enq]).filter((x) => x !== wa || hasWhatsApp(settings.whatsapp))}
     </div>
   );
 }

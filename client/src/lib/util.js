@@ -21,6 +21,8 @@ export const WA_TEXT = {
   plantation: 'Hi, I am interested in the plantation opportunity. Please share the investment and profit-sharing details.',
   general: 'Hi, I would like to know more about your properties.',
 };
+// WhatsApp is offered only when a business number is set in Admin → Settings.
+export const hasWhatsApp = (number) => String(number || '').replace(/\D/g, '').length >= 8;
 export const waLink = (number, kind = 'general', title = '') =>
   `https://wa.me/${String(number).replace(/\D/g, '')}?text=${encodeURIComponent(WA_TEXT[kind] + (title ? `\n\n${title}\n${window.location.href}` : ''))}`;
 

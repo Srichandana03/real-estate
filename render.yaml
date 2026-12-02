@@ -1,0 +1,30 @@
+# Render Blueprint for the TerraVana client demo: one web service that builds the React frontend
+# and serves it together with the Express backend. Data lives in a separate PostgreSQL database.
+services:
+  - type: web
+    name: terravana-demo
+    runtime: node
+    plan: free
+    region: singapore
+    branch: preview
+    autoDeploy: true
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false          # connection string of the separate PostgreSQL demo database
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SITE_URL
+        sync: false          # this service's public URL, e.g. https://terravana-demo.onrender.com
+      - key: AGREEMENT_SIGNING
+        value: sandbox
+      - key: PAYMENTS_PROVIDER
+        value: sandbox
+      - key: CAPTCHA
+        value: "on"

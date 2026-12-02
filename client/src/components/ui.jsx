@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-mot
 import { Check, ChevronRight, Copy, MapPin, MessageCircle, Phone, X } from 'lucide-react';
 import { useApp } from '../lib/store';
 import { useT } from '../i18n';
-import { srcSet, track, waLink } from '../lib/util';
+import { hasWhatsApp, srcSet, track, waLink } from '../lib/util';
 
 export const ease = [0.22, 1, 0.36, 1];
 
@@ -135,10 +135,13 @@ export function CallButton({ className = 'btn-line', label, item }) {
   );
 }
 
+export const useHasWhatsApp = () => hasWhatsApp(useApp().settings.whatsapp);
+
 export function WhatsAppButton({ kind = 'general', item, className = 'btn-wa', label }) {
   const { settings } = useApp();
   const t = useT();
   label = label || t('cta.whatsapp');
+  if (!hasWhatsApp(settings.whatsapp)) return null;
   return (
     <a href={waLink(settings.whatsapp, kind, item?.title || item?.name)} target="_blank" rel="noopener noreferrer" className={className} onClick={() => track('whatsapp', { item: item?.id || '', kind })}>
       <MessageCircle size={17} />{label}

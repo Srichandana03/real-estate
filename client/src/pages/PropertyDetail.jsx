@@ -5,7 +5,7 @@ import { Bath, BedDouble, Building2, CalendarClock, CarFront, CheckCircle2, Drop
 import { api } from '../lib/api';
 import { useApp } from '../lib/store';
 import { fmtDate, inr, priceSuffix, STATUS_LABEL, TYPE_LABEL, TYPE_PATH } from '../lib/util';
-import { Breadcrumbs, CallButton, Empty, ease, Loading, MapEmbed, Reveal, useSeo, WhatsAppButton } from '../components/ui';
+import { Breadcrumbs, CallButton, Empty, ease, Loading, MapEmbed, Reveal, useSeo, useHasWhatsApp, WhatsAppButton } from '../components/ui';
 import Gallery from '../components/Gallery';
 import Panorama from '../components/Panorama';
 import Recommendations from '../components/Recommendations';
@@ -41,6 +41,7 @@ export default function PropertyDetail() {
   const { slug } = useParams();
   const { saved, compare, toggleSaved, toggleCompare, openModal, setPageItem, toast } = useApp();
   const { t, lang } = useI18n();
+  const hasWa = useHasWhatsApp();
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
   useEffect(() => { setData(null); setErr(''); api(`/properties/${slug}`).then(setData).catch((e) => setErr(e.message)); }, [slug]);
@@ -197,7 +198,7 @@ export default function PropertyDetail() {
               <div className="bg-forest-900 px-6 py-5 text-white"><div className="text-sm text-white/60">{gone ? t('This property is {status}', { status: t(STATUS_LABEL[p.status]).toLowerCase() }) : t('Interested in this property?')}</div><div className="font-display text-2xl font-bold">{gone ? t('Ask about similar options') : t(CTA[kind])}</div></div>
               <div className="p-6"><LeadForm key={p.id} kind={kind} item={p} /></div>
               <div className="grid grid-cols-2 gap-2 border-t border-forest-900/10 p-4">
-                <CallButton item={p} className="btn-line !px-3" />
+                <CallButton item={p} className={`btn-line !px-3 ${hasWa ? '' : 'col-span-2'}`} />
                 <WhatsAppButton kind={kind} item={p} className="btn-wa !px-3" />
                 <button className="btn-dark col-span-2" onClick={() => openModal({ kind: 'visit', item: p })}><Send size={16} />{t('cta.visit')}</button>
               </div>

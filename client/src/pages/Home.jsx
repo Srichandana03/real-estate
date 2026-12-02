@@ -5,7 +5,7 @@ import { ArrowUpRight, BadgeCheck, CalendarCheck, FileCheck2, Handshake, MapPin,
 import { api } from '../lib/api';
 import { useApp } from '../lib/store';
 import { srcSet } from '../lib/util';
-import { CallButton, Counter, ease, Reveal, SectionHead, useSeo, WhatsAppButton } from '../components/ui';
+import { CallButton, Counter, ease, Reveal, SectionHead, useSeo, useHasWhatsApp, WhatsAppButton } from '../components/ui';
 import { CardSkeleton, PlantationCard, ProjectCard, PropertyCard } from '../components/Cards';
 import Recommendations from '../components/Recommendations';
 import SearchPanel from '../components/SearchPanel';
@@ -128,6 +128,7 @@ const WHY = [
 
 export default function Home() {
   const t = useT();
+  const hasWa = useHasWhatsApp();
   const { config, settings, openModal } = useApp();
   useSeo(t('Properties for sale, houses for rent, land for lease and plantation projects'), t('Buy apartments, villas and plots, rent houses, lease agricultural land and explore profit-sharing plantation projects on one verified marketplace.'));
   const featured = useList('/properties?featured=1&limit=6&sort=latest');
@@ -247,7 +248,7 @@ export default function Home() {
           <motion.div aria-hidden className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/25" animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 8, repeat: Infinity }} />
           <motion.div aria-hidden className="absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-forest-900/10" animate={{ scale: [1.1, 1, 1.1] }} transition={{ duration: 9, repeat: Infinity }} />
           <h2 className="relative mx-auto max-w-3xl text-4xl font-extrabold leading-[1.02] sm:text-6xl">{t('Prefer to talk it through?')}</h2>
-          <p className="relative mx-auto mt-4 max-w-xl text-lg text-forest-950/75">{t('Message us on WhatsApp or call {phone}. No forms needed.', { phone: settings.phone })}</p>
+          <p className="relative mx-auto mt-4 max-w-xl text-lg text-forest-950/75">{hasWa ? t('Message us on WhatsApp or call {phone}. No forms needed.', { phone: settings.phone }) : t('Call us on {phone}. No forms needed.', { phone: settings.phone })}</p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
             <WhatsAppButton label={t('Chat on WhatsApp')} />
             <CallButton className="btn-dark" />

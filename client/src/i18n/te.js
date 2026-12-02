@@ -545,4 +545,5 @@ export default {
   '₹10–25 lakh': '₹10–25 లక్షలు',
   '₹25–50 lakh': '₹25–50 లక్షలు',
   'Above ₹50 lakh': '₹50 లక్షలకు పైగా',
+  'Call us on {phone}. No forms needed.': '{phone}కు కాల్ చేయండి. ఫారం అవసరం లేదు.',
 };
