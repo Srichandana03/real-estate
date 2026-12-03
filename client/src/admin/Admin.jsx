@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bell, Building2, CalendarCheck, Check, Download, ExternalLink, FileText, Inbox, LayoutDashboard, Loader2, LogOut, Pencil, Plus, Search, Settings, Sprout, Star, Trash2, Upload, Users, X, Layers, ListChecks, Wallet, FileSignature } from 'lucide-react';
 import { api, getToken } from '../lib/api';
@@ -428,10 +428,23 @@ function Login() {
   );
 }
 
+// Signs out of the admin panel: the token is invalidated on the server (best effort), the browser's
+// copy is cleared, and the address is replaced with the plain /admin sign-in page.
+function useAdminSignOut() {
+  const { logout } = useApp();
+  const navigate = useNavigate();
+  return useCallback(async () => {
+    try { await api('/auth/logout', { method: 'POST' }); } catch { /* already signed out or offline: still clear locally */ }
+    logout();
+    navigate('/admin', { replace: true });
+  }, [logout, navigate]);
+}
+
 // Shown when an account still uses a password that was published as a default (or an admin
 // required a change). Nothing else in the panel works until a new password is saved.
 function ChangePassword() {
-  const { user, login, logout } = useApp();
+  const { user, login } = useApp();
+  const logout = useAdminSignOut();
   const [v, setV] = useState({ current: '', password: '', again: '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -461,7 +474,8 @@ function ChangePassword() {
 }
 
 export default function Admin() {
-  const { user, authReady, logout, config } = useApp();
+  const { user, authReady, config } = useApp();
+  const logout = useAdminSignOut();
   const [sp, setSp] = useSearchParams();
   const tab = TABS.some((t) => t[0] === sp.get('tab')) ? sp.get('tab') : 'dashboard';
   const go = (t) => setSp({ tab: t });
@@ -493,9 +507,12 @@ export default function Admin() {
       <main className="min-w-0 p-4 sm:p-8">
         <div className="mb-6 flex items-center justify-between gap-4">
           <h1 className="text-3xl font-extrabold text-forest-950">{TABS.find((t) => t[0] === tab)[1]}</h1>
+          <div className="flex items-center gap-2">
+          <button type="button" onClick={logout} className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-forest-950 shadow-soft hover:bg-forest-900 hover:text-white" data-testid="admin-sign-out"><LogOut size={16} />Sign out</button>
           <div className="relative">
             <button onClick={() => { setBell(!bell); if (!bell && notes.unread) api('/admin/notifications/read', { method: 'POST' }).then(() => setNotes((n) => ({ ...n, unread: 0 }))); }} className="relative rounded-full bg-white p-3 shadow-soft" aria-label={`Notifications, ${notes.unread} unread`}><Bell size={19} />{notes.unread > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-clay px-1 text-[11px] font-bold text-white">{notes.unread}</span>}</button>
             <AnimatePresence>{bell && <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute right-0 z-30 mt-2 max-h-96 w-80 overflow-y-auto rounded-2xl bg-white p-2 shadow-lift">{notes.items.length === 0 ? <p className="p-4 text-sm text-ink/50">No notifications yet.</p> : notes.items.map((n) => <button key={n.id} onClick={() => { setBell(false); const t = new URLSearchParams(n.link.split('?')[1]).get('tab'); if (t) go(t); }} className="block w-full rounded-xl px-3 py-2.5 text-left text-sm hover:bg-paper"><div className={n.read ? '' : 'font-semibold'}>{n.text}</div><div className="text-xs text-ink/45">{new Date(n.createdAt).toLocaleString('en-IN')}</div></button>)}</motion.div>}</AnimatePresence>
+          </div>
           </div>
         </div>
         <AnimatePresence mode="wait">

@@ -67,6 +67,9 @@ const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 15, standardHead
 const accountLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many attempts. Please wait 15 minutes.' } });
 const captchaLimiter = rateLimit({ windowMs: 60 * 1000, max: 30, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many requests. Please wait a minute.' } });
 app.use('/api', rateLimit({ windowMs: 60 * 1000, max: 400, standardHeaders: true, legacyHeaders: false }));
+// Private answers (admin, account, sign-in) are never stored by the browser, so pressing Back after
+// signing out cannot show them from the cache.
+app.use(['/api/admin', '/api/my', '/api/auth'], (req, res, next) => { res.setHeader('Cache-Control', 'private, no-store'); next(); });
 
 // ---------- one change at a time ----------
 // Requests that change data run one after another. Each one changes the in-memory data and then
@@ -631,6 +634,13 @@ app.post('/api/auth/password', accountLimiter, authWith({ allowPasswordChange: t
   u.tokenVersion = (u.tokenVersion || 0) + 1;
   await db.commit();
   res.json({ token: sign(u), user: publicUser(u) });
+});
+// Sign out: the session token stops working on the server, not just in this browser. Tokens carry
+// the account's tokenVersion, so bumping it ends this account's sessions on every device.
+app.post('/api/auth/logout', authWith({ allowPasswordChange: true }), async (req, res) => {
+  req.user.tokenVersion = (req.user.tokenVersion || 0) + 1;
+  await db.commit();
+  res.json({ ok: true });
 });
 
 app.get('/api/my/activity', auth(), (req, res) => {
