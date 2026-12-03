@@ -184,10 +184,10 @@ async function sendSMS(to, text) {
   } catch (e) { console.error('SMS send failed:', e.message); }
 }
 // Reaches a customer on every channel that is switched on — only after the change is saved.
-function tellCustomer(c, subject, text) {
+function tellCustomer(c, subject, text, link = '') {
   const s = D().settings;
   const { name, email, phone } = c;
-  notifyUser(c, text);
+  notifyUser(c, text, link);
   db.afterCommit(() => Promise.all([
     sendMail(email, `${subject} — ${s.siteName}`, `Hello ${name},\n\n${text}\n\n${s.siteName}\n${s.phone}`),
     sendWhatsApp(phone, `Hello ${name}, ${text} — ${s.siteName}`),
@@ -196,10 +196,11 @@ function tellCustomer(c, subject, text) {
 }
 // In-site notification for the account that owns the record. Records are matched by the account
 // that created them; an address-only match counts only when that account has verified the address.
-function notifyUser(c, text) {
+// `link` (optional) is a page on this site that the notification opens, e.g. /account/agreements.
+function notifyUser(c, text, link = '') {
   const u = D().users.find((x) => (c.userId ? x.id === c.userId : !!c.email && x.emailVerified && x.email === c.email));
   if (!u) return;
-  u.notifications = [{ id: crypto.randomUUID(), text, read: false, createdAt: new Date().toISOString() }, ...(u.notifications || [])].slice(0, 30);
+  u.notifications = [{ id: crypto.randomUUID(), text, ...(link ? { link } : {}), read: false, createdAt: new Date().toISOString() }, ...(u.notifications || [])].slice(0, 30);
 }
 function notify(text, link, lead) {
   D().notifications.unshift({ id: crypto.randomUUID(), text, link, read: false, createdAt: new Date().toISOString() });

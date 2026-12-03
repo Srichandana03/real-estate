@@ -185,7 +185,7 @@ export function createPhase2b(h) {
       D().counters[`receipt${yr}`] = (D().counters[`receipt${yr}`] || 0) + 1;
       p.receiptNo = `RCPT-${yr}-${String(D().counters[`receipt${yr}`]).padStart(5, '0')}`;
       notify(`Sandbox payment ${p.id} received from ${p.partyName}: ${rupees(p.amountPaise)} (${p.purpose})`, '/admin?tab=agreements');
-      notifyUser({ userId: p.userId }, `Payment ${p.id} for "${p.purpose}" is complete (sandbox — no money moved). Receipt ${p.receiptNo}.`);
+      notifyUser({ userId: p.userId }, `Payment ${p.id} for "${p.purpose}" is complete (sandbox — no money moved). Receipt ${p.receiptNo}.`, '/account/agreements');
     } else if (evt.type === 'payment.failed') { p.status = 'failed'; p.failureReason = evt.reason || 'Declined'; }
     return { ok: true, item: p };
   }
@@ -256,12 +256,12 @@ export function createPhase2b(h) {
         if (a.status !== 'draft') return bad(res, `Only drafts can be sent (this one is ${a.status}).`, 409);
         if (SIGNING !== 'sandbox') return bad(res, 'Live signing is not set up. Only AGREEMENT_SIGNING=sandbox is available.', 409);
         a.status = 'sent'; a.sentAt = new Date().toISOString(); event(a, 'sent', req);
-        tellCustomer({ userId: a.userId, email: a.partyEmail, name: a.partyName }, 'An agreement is ready for you', `"${a.title}" (${a.id}) is ready to review in My account → Agreements. This is a sandbox (test) agreement.`);
+        tellCustomer({ userId: a.userId, email: a.partyEmail, name: a.partyName }, 'An agreement is ready for you', `"${a.title}" (${a.id}) is ready to review in My account → Agreements. This is a sandbox (test) agreement.`, '/account/agreements');
       } else if (act === 'countersign') {
         if (a.status !== 'accepted') return bad(res, 'The party has to accept it first.', 409);
         if (sha256(a.body) !== a.bodyHash || a.acceptance?.hash !== a.bodyHash) return bad(res, 'The document no longer matches what was accepted.', 409);
         a.status = 'countersigned'; a.countersignedAt = new Date().toISOString(); a.countersignedBy = req.user.name; event(a, 'countersigned', req);
-        notifyUser({ userId: a.userId }, `Agreement ${a.id} has been countersigned (sandbox). You can download the PDF from My account.`);
+        notifyUser({ userId: a.userId }, `Agreement ${a.id} has been countersigned (sandbox). You can download the PDF from My account.`, '/account/agreements');
       } else if (act === 'void') {
         if (['countersigned', 'voided'].includes(a.status)) return bad(res, `A ${a.status} agreement cannot be voided here.`, 409);
         const reason = clean(req.body?.reason, 200); if (reason.length < 3) return bad(res, 'Please give a reason.');
@@ -322,7 +322,7 @@ export function createPhase2b(h) {
       if (b.dueDate && !isDate(b.dueDate)) return bad(res, 'Due date must be a date.');
       const p = { id: db.nextId('payment', 'PAY'), userId: u.id, partyName: u.name, partyEmail: u.email, purpose, amountPaise, currency: 'INR', agreementId: ag?.id || '', dueDate: b.dueDate || '', status: 'created', provider: 'sandbox', events: [], createdBy: req.user.name, createdAt: new Date().toISOString() };
       D().payments.unshift(p);
-      notifyUser({ userId: u.id }, `Payment request ${p.id}: ${rupees(amountPaise)} for "${purpose}" (sandbox — no real money).`);
+      notifyUser({ userId: u.id }, `Payment request ${p.id}: ${rupees(amountPaise)} for "${purpose}" (sandbox — no real money).`, '/account/agreements');
       await db.commit();
       res.json({ item: p });
     });

@@ -53,6 +53,9 @@ export function Auth({ mode }) {
   );
 }
 
+// Notifications open the page they are about. Older notifications (saved before links were stored)
+// about payments and agreements still open the payments page.
+const noteLink = (n) => (typeof n.link === 'string' && n.link.startsWith('/') ? n.link : /^(Payment request |Payment )PAY-\d+|^Agreement AG-\d+|ready to review in My account → Agreements/.test(n.text || '') ? '/account/agreements' : '');
 const tone = (s) => (/approved|Converted|Completed/i.test(s) ? 'bg-forest-700 text-white' : /reject|Not Interested|Closed/i.test(s) ? 'bg-clay text-white' : 'bg-marigold-soft text-forest-950');
 
 function Sec({ title, rows, empty, render, loading, action }) {
@@ -134,7 +137,7 @@ export function Account() {
         <div className="lg:col-span-2">
           <Sec title={unread ? t('Notifications ({n} new)', { n: unread }) : t('Notifications')} loading={!d} rows={d?.notifications || []} empty={t('Nothing new. Updates on your enquiries, visits and listings appear here.')}
             action={unread > 0 && <button className="text-sm font-semibold text-forest-700 underline" onClick={() => act(() => api('/my/notifications/read', { method: 'POST' }), 'Marked as read')}>{t('Mark all as read')}</button>}
-            render={(n) => <li key={n.id} className="flex items-start gap-3 py-3"><Bell size={16} className={`mt-1 shrink-0 ${n.read ? 'text-ink/30' : 'text-marigold-deep'}`} /><div><div className={n.read ? 'text-ink/70' : 'font-semibold'}>{tx(n.text)}</div><div className="text-xs text-ink/45">{fmtDate(n.createdAt)}</div></div></li>} />
+            render={(n) => <li key={n.id} className="flex items-start gap-3 py-3"><Bell size={16} className={`mt-1 shrink-0 ${n.read ? 'text-ink/30' : 'text-marigold-deep'}`} /><div><div className={n.read ? 'text-ink/70' : 'font-semibold'}>{noteLink(n) ? <Link to={noteLink(n)} className="underline decoration-forest-900/30 underline-offset-2 hover:text-forest-700">{tx(n.text)}</Link> : tx(n.text)}</div><div className="text-xs text-ink/45">{fmtDate(n.createdAt)}</div></div></li>} />
         </div>
 
         <div className="lg:col-span-2">
