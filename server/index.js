@@ -25,10 +25,21 @@ const UP_PUBLIC = path.join(__dirname, 'uploads', 'public');
 const UP_PRIVATE = path.join(__dirname, 'uploads', 'private');
 [UP_PUBLIC, UP_PRIVATE].forEach((d) => fs.mkdirSync(d, { recursive: true }));
 
-// JWT secret: from .env, otherwise generated once and kept on disk (server/data is git-ignored).
+// JWT secret, in order of preference:
+// 1. JWT_SECRET from the environment (recommended for any hosted site);
+// 2. with PostgreSQL and no JWT_SECRET: derived from DATABASE_URL, so it stays the same across restarts
+//    on hosts whose disk is wiped on every restart (a file there would change and sign everyone out);
+// 3. file storage: generated once and kept on disk (server/data is git-ignored).
 const secretFile = path.join(DATA_DIR, '.jwt-secret');
-if (!process.env.JWT_SECRET && !fs.existsSync(secretFile)) fs.writeFileSync(secretFile, crypto.randomBytes(48).toString('hex'), { mode: 0o600 });
-const JWT_SECRET = process.env.JWT_SECRET || fs.readFileSync(secretFile, 'utf8');
+let JWT_SECRET = process.env.JWT_SECRET || '';
+if (!JWT_SECRET && process.env.DATABASE_URL) {
+  JWT_SECRET = crypto.createHmac('sha256', process.env.DATABASE_URL).update('terravana-session-signing-v1').digest('hex');
+  console.warn('  JWT_SECRET is not set: sign-in sessions use a key derived from DATABASE_URL. Set JWT_SECRET to choose your own.');
+}
+if (!JWT_SECRET) {
+  if (!fs.existsSync(secretFile)) fs.writeFileSync(secretFile, crypto.randomBytes(48).toString('hex'), { mode: 0o600 });
+  JWT_SECRET = fs.readFileSync(secretFile, 'utf8');
+}
 
 const app = express();
 app.set('trust proxy', 1);
