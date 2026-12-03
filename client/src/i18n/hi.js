@@ -546,4 +546,6 @@ export default {
   '₹25–50 lakh': '₹25–50 लाख',
   'Above ₹50 lakh': '₹50 लाख से ज़्यादा',
   'Call us on {phone}. No forms needed.': '{phone} पर कॉल करें। कोई फ़ॉर्म नहीं।',
+  'This list could not be loaded.': 'यह सूची लोड नहीं हो सकी।',
+  'Try again': 'फिर कोशिश करें',
 };

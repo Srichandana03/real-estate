@@ -23,6 +23,18 @@ export async function downloadFile(url, name) {
 }
 const tone = (s) => (/countersigned|paid|accepted/.test(s) ? 'bg-forest-700 text-white' : /declined|voided|failed|cancelled/.test(s) ? 'bg-clay text-white' : 'bg-marigold-soft');
 
+// Shown when a list could not be loaded, so a failure is never mistaken for "nothing here".
+function LoadError({ message, retry, testid }) {
+  const t = useT();
+  return (
+    <div role="alert" data-testid={testid} className="mt-3 rounded-xl bg-clay/10 px-4 py-3 text-sm text-clay">
+      <p className="font-semibold">{t('This list could not be loaded.')}</p>
+      <p className="mt-0.5">{message}</p>
+      <div className="mt-2 flex flex-wrap gap-3"><button type="button" onClick={retry} className="font-semibold underline">{t('Try again')}</button>{/sign in/i.test(message) && <Link to="/login" className="font-semibold underline">{t('Sign in')}</Link>}</div>
+    </div>
+  );
+}
+
 export function MyAgreements() {
   const t = useT();
   useSeo('Agreements and payments', '');
@@ -30,7 +42,13 @@ export function MyAgreements() {
   const nav = useNavigate();
   const [ag, setAg] = useState(null);
   const [pay, setPay] = useState(null);
-  const load = useCallback(() => { api('/my/agreements').then((d) => setAg(d.items)).catch(() => setAg([])); api('/my/payments').then((d) => setPay(d.items)).catch(() => setPay([])); }, []);
+  const [agErr, setAgErr] = useState('');
+  const [payErr, setPayErr] = useState('');
+  const load = useCallback(() => {
+    setAgErr(''); setPayErr('');
+    api('/my/agreements').then((d) => setAg(d.items)).catch((e) => { setAg(null); setAgErr(e.message); });
+    api('/my/payments').then((d) => setPay(d.items)).catch((e) => { setPay(null); setPayErr(e.message); });
+  }, []);
   useEffect(() => { if (user) load(); }, [user, load]);
   if (!authReady) return <Loading />;
   if (!user) return <Navigate to="/login" replace />;
@@ -42,13 +60,13 @@ export function MyAgreements() {
         <div className="lg:col-span-2"><SandboxBanner /></div>
         <div className="card p-6" data-testid="my-agreements">
           <h2 className="flex items-center gap-2 text-2xl font-bold text-forest-950"><FileSignature />{t('Agreements')}</h2>
-          {!ag ? <div className="skeleton mt-4 h-20" /> : !ag.length ? <p className="mt-3 text-ink/55">{t('No agreements yet.')}</p> : (
+          {agErr ? <LoadError message={agErr} retry={load} testid="agreements-error" /> : !ag ? <div className="skeleton mt-4 h-20" /> : !ag.length ? <p className="mt-3 text-ink/55">{t('No agreements yet.')}</p> : (
             <ul className="mt-4 divide-y divide-forest-900/10">{ag.map((a) => <li key={a.id} className="flex items-center justify-between gap-3 py-3"><Link to={`/account/agreements/${a.id}`} className="min-w-0 font-semibold hover:text-forest-600">{a.title}<span className="block text-xs font-normal text-ink/55">{a.id} · {t('sent {date}', { date: a.sentAt ? fmtDate(a.sentAt) : '—' })}</span></Link><span className={`chip shrink-0 ${tone(a.status)}`}>{t(a.status)}</span></li>)}</ul>
           )}
         </div>
         <div className="card p-6" data-testid="my-payments">
           <h2 className="flex items-center gap-2 text-2xl font-bold text-forest-950"><CreditCard />{t('Payments')}</h2>
-          {!pay ? <div className="skeleton mt-4 h-20" /> : !pay.length ? <p className="mt-3 text-ink/55">{t('No payment requests.')}</p> : (
+          {payErr ? <LoadError message={payErr} retry={load} testid="payments-error" /> : !pay ? <div className="skeleton mt-4 h-20" /> : !pay.length ? <p className="mt-3 text-ink/55">{t('No payment requests.')}</p> : (
             <ul className="mt-4 divide-y divide-forest-900/10">{pay.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3" data-payment-id={p.id}>
                 <div className="min-w-0"><b>{p.purpose}</b><span className="block text-sm text-ink/60">{rupees(p.amountPaise)} · {p.id}{p.dueDate ? ` · ${t('due {date}', { date: fmtDate(p.dueDate) })}` : ''}{p.receiptNo ? ` · ${t('receipt {no}', { no: p.receiptNo })}` : ''}</span>{p.status === 'failed' && <span className="block text-xs text-clay">{p.failureReason}</span>}</div>

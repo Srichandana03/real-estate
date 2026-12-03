@@ -124,7 +124,7 @@ export function Account() {
   return (
     <>
       <PageHero title={t('Hello, {name}', { name: user.name.split(' ')[0] })} text={user.email} image="/img/p23.webp" crumbs={[{ name: t('nav.account') }]}>
-        <div className="mt-6 flex flex-wrap gap-3"><Link to="/saved" className="btn-gold">{t('Saved properties')}</Link><Link to="/compare" className="btn-ghost">{t('Compare')}</Link><Link to="/list-your-property" className="btn-ghost">{t('Add a property')}</Link>{d?.investments > 0 && <Link to="/account/investments" className="btn-ghost">{t('My investments')}</Link>}{(d?.agreements > 0 || d?.payments > 0) && <Link to="/account/agreements" className="btn-ghost">{t('Agreements and payments')}</Link>}<button className="btn-ghost" onClick={logout}><LogOut size={16} />{t('Sign out')}</button></div>
+        <div className="mt-6 flex flex-wrap gap-3"><Link to="/saved" className="btn-gold">{t('Saved properties')}</Link><Link to="/compare" className="btn-ghost">{t('Compare')}</Link><Link to="/list-your-property" className="btn-ghost">{t('Add a property')}</Link>{d?.investments > 0 && <Link to="/account/investments" className="btn-ghost">{t('My investments')}</Link>}<Link to="/account/agreements" className="btn-ghost" data-testid="account-payments-link">{t('Agreements and payments')}</Link><button className="btn-ghost" onClick={logout}><LogOut size={16} />{t('Sign out')}</button></div>
       </PageHero>
       <div className="wrap grid gap-6 py-12 lg:grid-cols-2">
         {!user.emailVerified && (
